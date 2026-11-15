@@ -1,0 +1,247 @@
+```html
+{% extends "base.html" %}
+
+{% block title %}AgentSphere AI | Intelligent Business Simulation{% endblock %}
+
+{% block content %}
+
+<section class="hero-section">
+
+    <div class="hero-content">
+
+        <div class="hero-badge">
+            <span class="status-dot"></span>
+            MULTI-AGENT BUSINESS SIMULATION
+        </div>
+
+        <h1>
+            Build a smarter
+            <span class="gradient-text">virtual organisation.</span>
+        </h1>
+
+        <p class="hero-description">
+            Discover how autonomous AI agents collaborate to solve
+            business challenges, manage resources, and make strategic
+            decisions when business conditions change.
+        </p>
+
+        <div class="hero-actions">
+
+            {% if session.get('user_id') %}
+
+                <a href="{{ url_for('dashboard') }}"
+                   class="btn btn-primary">
+                    Open Dashboard →
+                </a>
+
+            {% else %}
+
+                <a href="{{ url_for('register') }}" class="btn btn-primary">
+                    Get Started
+                </a>
+
+                <a href="{{ url_for('login') }}"
+                   class="btn btn-outline">
+                    Sign In
+                </a>
+
+            {% endif %}
+
+        </div>
+
+        <div class="hero-trust">
+            <span>✓ AI-powered decisions</span>
+            <span>✓ Multiple business roles</span>
+            <span>✓ Scenario-based simulation</span>
+        </div>
+
+    </div>
+
+    <div class="hero-visual">
+
+        <div class="visual-orbit orbit-one"></div>
+        <div class="visual-orbit orbit-two"></div>
+
+        <div class="visual-center">
+            <span class="visual-symbol">AI</span>
+            <strong>AgentSphere</strong>
+            <small>Intelligent Coordination</small>
+        </div>
+
+        <div class="agent-node node-ceo">
+            <span>👔</span>
+            <strong>CEO Agent</strong>
+        </div>
+
+        <div class="agent-node node-finance">
+            <span>💰</span>
+            <strong>Finance</strong>
+        </div>
+
+        <div class="agent-node node-marketing">
+            <span>📈</span>
+            <strong>Marketing</strong>
+        </div>
+
+        <div class="agent-node node-developer">
+            <span>💻</span>
+            <strong>Developer</strong>
+        </div>
+
+        <div class="agent-node node-sales">
+            <span>🤝</span>
+            <strong>Sales</strong>
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="section-heading">
+
+    <span class="section-label">THE INTELLIGENCE LAYER</span>
+
+    <h2>One virtual company. Multiple AI specialists.</h2>
+
+    <p>
+        Each agent focuses on a business function and contributes
+        recommendations to help the organisation respond to change.
+    </p>
+
+</section>
+
+
+<section class="agent-grid">
+
+    <article class="agent-card finance-card">
+
+        <div class="agent-icon">💰</div>
+
+        <h3>Finance Agent</h3>
+
+        <p>
+            Reviews budgets, expenses, available resources, and
+            financial impact.
+        </p>
+
+        <span class="agent-tag">Financial Analysis</span>
+
+    </article>
+
+
+    <article class="agent-card marketing-card">
+
+        <div class="agent-icon">📈</div>
+
+        <h3>Marketing Agent</h3>
+
+        <p>
+            Recommends strategies for customer demand, market
+            positioning, and promotion.
+        </p>
+
+        <span class="agent-tag">Market Strategy</span>
+
+    </article>
+
+
+    <article class="agent-card sales-card">
+
+        <div class="agent-icon">🤝</div>
+
+        <h3>Sales Agent</h3>
+
+        <p>
+            Evaluates sales opportunities and suggests ways to
+            respond to changing demand.
+        </p>
+
+        <span class="agent-tag">Sales Planning</span>
+
+    </article>
+
+
+    <article class="agent-card developer-card">
+
+        <div class="agent-icon">💻</div>
+
+        <h3>Developer Agent</h3>
+
+        <p>
+            Considers technical issues, service interruptions,
+            and development priorities.
+        </p>
+
+        <span class="agent-tag">Technical Operations</span>
+
+    </article>
+
+
+    <article class="agent-card ceo-card">
+
+        <div class="agent-icon">👔</div>
+
+        <h3>CEO Agent</h3>
+
+        <p>
+            Combines departmental recommendations to support
+            organisation-wide strategic decisions.
+        </p>
+
+        <span class="agent-tag">Strategic Coordination</span>
+
+    </article>
+
+
+    <article class="agent-card simulation-card">
+
+        <div class="agent-icon">⚡</div>
+
+        <h3>Scenario Simulator</h3>
+
+        <p>
+            Explore how the virtual organisation responds to
+            budget cuts, demand changes, outages, and competitors.
+        </p>
+
+        <span class="agent-tag">Business Simulation</span>
+
+    </article>
+
+</section>
+
+
+<section class="cta-section">
+
+    <div>
+        <span class="section-label">READY TO EXPLORE?</span>
+
+        <h2>See your AI organisation in action.</h2>
+
+        <p>
+            Start a simulation and examine the decisions made by
+            your virtual business agents.
+        </p>
+    </div>
+
+    {% if session.get('user_id') %}
+
+        <a href="{{ url_for('dashboard') }}"
+           class="btn btn-light">
+            Go to Dashboard →
+        </a>
+
+    {% else %}
+
+        <a href="{{ url_for('register') }}"
+           class="btn btn-light">
+            Create Account →
+        </a>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
+```

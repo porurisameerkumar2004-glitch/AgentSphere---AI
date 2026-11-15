@@ -1,0 +1,48 @@
+
+{% extends "base.html" %}
+{% block title %}History | AgentSphere AI{% endblock %}
+
+{% block content %}
+<h1>Simulation History</h1>
+<p>Review your previously saved business scenarios.</p>
+
+<section class="panel">
+    {% if simulations %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Scenario</th>
+                    <th>Date</th>
+                    <th>Budget</th>
+                    <th>Revenue</th>
+                    <th>Expenses</th>
+                    <th>Profit</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for item in simulations %}
+                <tr>
+                    <td>{{ item.event_label }}</td>
+                    <td>{{ item.created_at }}</td>
+                    <td>₹{{ "%.0f"|format(item.budget) }}</td>
+                    <td>₹{{ "%.0f"|format(item.revenue) }}</td>
+                    <td>₹{{ "%.0f"|format(item.expenses) }}</td>
+                    <td>₹{{ "%.0f"|format(item.profit) }}</td>
+                    <td>
+                        <a href="{{ url_for(
+                            'simulation_detail',
+                            simulation_id=item.id
+                        ) }}">Open</a>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p>Your simulation history is empty.</p>
+    {% endif %}
+</section>
+{% endblock %}

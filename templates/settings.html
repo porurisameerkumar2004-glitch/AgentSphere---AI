@@ -1,0 +1,26 @@
+
+{% extends "base.html" %}
+{% block title %}Settings | AgentSphere AI{% endblock %}
+
+{% block content %}
+<section class="form-card">
+    <h1>Account Settings</h1>
+    <p>Update your display name.</p>
+
+    <form method="post">
+        <input type="hidden" name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <label>Display name</label>
+        <input type="text" name="name"
+               value="{{ user.name }}" maxlength="80" required>
+
+        <label>Email address</label>
+        <input type="email" value="{{ user.email }}" disabled>
+
+        <button class="button full" type="submit">
+            Save Settings
+        </button>
+    </form>
+</section>
+{% endblock %}

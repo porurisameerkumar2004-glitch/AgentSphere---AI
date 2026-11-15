@@ -1,0 +1,52 @@
+
+{% extends "base.html" %}
+{% block title %}Simulation Result | AgentSphere AI{% endblock %}
+
+{% block content %}
+<p class="eyebrow">SIMULATION RESULT #{{ result.id }}</p>
+<h1>{{ result.event_label }}</h1>
+<p>Created: {{ result.created_at }}</p>
+
+<section class="stats">
+    <article class="stat">
+        <span>Budget</span>
+        <strong>₹{{ "%.0f"|format(result.budget) }}</strong>
+    </article>
+    <article class="stat">
+        <span>Revenue</span>
+        <strong>₹{{ "%.0f"|format(result.revenue) }}</strong>
+    </article>
+    <article class="stat">
+        <span>Expenses</span>
+        <strong>₹{{ "%.0f"|format(result.expenses) }}</strong>
+    </article>
+    <article class="stat">
+        <span>Profit / Loss</span>
+        <strong>₹{{ "%.0f"|format(result.profit) }}</strong>
+    </article>
+</section>
+
+<section class="panel">
+    <p class="eyebrow">CEO PROPOSED STRATEGY</p>
+    <h2>{{ result.strategy }}</h2>
+    <p>This strategy is a simulation recommendation, not an
+       automatically executed business decision.</p>
+</section>
+
+<section class="panel">
+    <h2>Department recommendations</h2>
+
+    {% for item in recommendations %}
+        <article class="agent-card">
+            <h3>{{ item.agent }} Agent</h3>
+            <strong>{{ item.decision }}</strong>
+            <p>{{ item.rationale }}</p>
+        </article>
+    {% endfor %}
+</section>
+
+<p class="notice">
+    These results are illustrative and should not be treated
+    as real business predictions.
+</p>
+{% endblock %}

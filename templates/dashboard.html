@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | AgentSphere AI{% endblock %}
+
+{% block content %}
+
+<div class="app-dashboard">
+
+    <!-- Dashboard heading -->
+    <header class="dashboard-header">
+        <div>
+            <p class="eyebrow">AGENTSPHERE AI / WORKSPACE</p>
+            <h1>Business Intelligence Dashboard</h1>
+            <p class="muted">
+                Monitor your simulated organisation and analyse AI decisions.
+            </p>
+        </div>
+
+        <a class="btn btn-primary"
+           href="#new-simulation">
+            + New Simulation
+        </a>
+    </header>
+    <a href="{{ url_for('export_csv') }}" class="quick-link">
+        <span aria-hidden="true">📥</span>
+        <div>
+            <strong>Export Reports</strong>
+            <p>Download saved simulation records as CSV.</p>
+        </div>
+        <span aria-hidden="true">→</span>
+    </a>
+
+    <!-- Business KPI cards -->
+    <section class="kpi-grid">
+
+        <article class="kpi-card">
+            <div class="kpi-top">
+                <span>Total Simulations</span>
+                <span class="kpi-icon">📊</span>
+            </div>
+            <h2>{{ simulation_count }}</h2>
+            <p class="muted">Saved simulation records</p>
+        </article>
+
+        <article class="kpi-card">
+            <div class="kpi-top">
+                <span>AI Departments</span>
+                <span class="kpi-icon">🤖</span>
+            </div>
+            <h2>5</h2>
+            <p class="muted">Specialised agent roles</p>
+        </article>
+
+        <article class="kpi-card">
+            <div class="kpi-top">
+                <span>Business Scenarios</span>
+                <span class="kpi-icon">⚡</span>
+            </div>
+            <h2>5</h2>
+            <p class="muted">Available event types</p>
+        </article>
+
+        <article class="kpi-card">
+            <div class="kpi-top">
+                <span>Workspace</span>
+                <span class="kpi-icon">🏢</span>
+            </div>
+            <h2>Active</h2>
+            <p class="muted">Your personal workspace</p>
+        </article>
+
+    </section>
+
+    <!-- New simulation -->
+    <section class="dashboard-panel" id="new-simulation">
+
+        <div class="panel-heading">
+            <div>
+                <p class="eyebrow">SIMULATION ENGINE</p>
+                <h2>Run a business scenario</h2>
+                <p class="muted">
+                    Select a business event to evaluate how the AI agents respond.
+                </p>
+            </div>
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('simulate') }}"
+              class="simulation-form">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label for="event">Business event</label>
+
+                <select name="event" id="event" required>
+                    <option value="normal">Normal Operations</option>
+                    <option value="budget_cut">Budget Cut</option>
+                    <option value="demand_surge">Demand Surge</option>
+                    <option value="server_outage">Server Outage</option>
+                    <option value="competitor">Competitor Entry</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Run Simulation →
+            </button>
+
+        </form>
+
+    </section>
+
+    <!-- AI department cards -->
+    <section class="dashboard-panel">
+
+        <div class="panel-heading">
+            <div>
+                <p class="eyebrow">MULTI-AGENT SYSTEM</p>
+                <h2>AI Departments</h2>
+                <p class="muted">
+                    Each department contributes to business decisions.
+                </p>
+            </div>
+        </div>
+
+        <div class="agent-grid">
+
+            <article class="agent-card">
+                <div class="agent-icon">👔</div>
+                <h3>CEO Agent</h3>
+                <p>Coordinates departments and evaluates business strategy.</p>
+                <span class="agent-label">Executive</span>
+            </article>
+
+            <article class="agent-card">
+                <div class="agent-icon">💰</div>
+                <h3>Finance Agent</h3>
+                <p>Evaluates budgets, expenses, and financial constraints.</p>
+                <span class="agent-label">Finance</span>
+            </article>
+
+            <article class="agent-card">
+                <div class="agent-icon">📈</div>
+                <h3>Marketing Agent</h3>
+                <p>Recommends responses to market conditions and demand.</p>
+                <span class="agent-label">Marketing</span>
+            </article>
+
+            <article class="agent-card">
+                <div class="agent-icon">🤝</div>
+                <h3>Sales Agent</h3>
+                <p>Evaluates sales opportunities and customer demand.</p>
+                <span class="agent-label">Sales</span>
+            </article>
+
+            <article class="agent-card">
+                <div class="agent-icon">💻</div>
+                <h3>Developer Agent</h3>
+                <p>Considers technical risks, outages, and development needs.</p>
+                <span class="agent-label">Development</span>
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- Workspace shortcuts -->
+    <section class="dashboard-panel">
+
+        <div class="panel-heading">
+            <div>
+                <p class="eyebrow">WORKSPACE</p>
+                <h2>Manage your organisation</h2>
+            </div>
+        </div>
+
+        <div class="workspace-grid">
+
+            <a href="{{ url_for('history') }}" class="workspace-link">
+                <span class="workspace-icon">📚</span>
+                <div>
+                    <h3>Simulation History</h3>
+                    <p>Review previously saved simulation results.</p>
+                </div>
+                <span class="arrow">→</span>
+            </a>
+
+            <a href="{{ url_for('settings') }}" class="workspace-link">
+                <span class="workspace-icon">⚙️</span>
+                <div>
+                    <h3>Account Settings</h3>
+                    <p>Manage your account preferences.</p>
+                </div>
+                <span class="arrow">→</span>
+            </a>
+
+            <a href="{{ url_for('export_csv') }}" class="workspace-link">
+                <span class="workspace-icon">📥</span>
+                <div>
+                    <h3>Export Reports</h3>
+                    <p>Download saved simulation records as CSV.</p>
+                </div>
+                <span class="arrow">→</span>
+            </a>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

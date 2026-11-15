@@ -1,0 +1,87 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}AgentSphere AI{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="nav-container">
+
+        <a href="{{ url_for('index') }}" class="brand">
+            <span class="brand-icon">A</span>
+            <span>AgentSphere <span class="brand-highlight">AI</span></span>
+        </a>
+
+        <nav class="nav-links">
+            <a href="{{ url_for('index') }}">Home</a>
+
+            {% if session.get('user_id') %}
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+
+                <a href="{{ url_for('history') }}">History</a>
+
+                <a href="{{ url_for('settings') }}">Settings</a>
+
+                <form method="POST"
+                      action="{{ url_for('logout') }}"
+                      class="nav-logout-form">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <button type="submit" class="nav-logout">
+                        Logout
+                    </button>
+                </form>
+
+            {% else %}
+               <a href="{{ url_for('login') }}">Sign in</a>
+
+                <a href="{{ url_for('register') }}"
+                   class="nav-register">
+                    Register
+                </a>
+            {% endif %}
+        </nav>
+
+    </div>
+</header>
+
+<main class="main-content">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-container">
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+
+</main>
+
+<footer class="site-footer">
+    <p>
+        © 2026 AgentSphere AI.
+        Intelligent business simulation powered by AI agents.
+    </p>
+</footer>
+
+</body>
+</html>
+```
