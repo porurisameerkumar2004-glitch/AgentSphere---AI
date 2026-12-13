@@ -111,6 +111,7 @@ def ceo_agent(event, recommendations):
         "costs, demand, and service quality."
     )
 
+
 def generate_ml_business_recommendations(
     predicted_sales,
     predicted_revenue,
@@ -162,16 +163,19 @@ class Recommendations:
 
     @staticmethod
     def for_event(event):
+
         department_agents = (
             ("Finance Agent", finance_agent),
             ("Developer Agent", developer_agent),
             ("Marketing Agent", marketing_agent),
             ("Sales Agent", sales_agent),
         )
+
         recommendations = []
 
         for agent_name, agent in department_agents:
             action, rationale = agent(event)
+
             recommendations.append({
                 "agent": agent_name,
                 "action": action,
@@ -182,12 +186,17 @@ class Recommendations:
             "agent": "CEO Agent",
             "message": ceo_agent(event, recommendations),
         })
+
         return recommendations
 
     @staticmethod
-    def for_forecast(predicted_sales, predicted_revenue, predicted_expenses):
+    def for_forecast(
+        predicted_sales,
+        predicted_revenue,
+        predicted_expenses
+    ):
         return generate_ml_business_recommendations(
             predicted_sales,
             predicted_revenue,
-            predicted_expenses,
+            predicted_expenses
         )

@@ -3,70 +3,197 @@
 
 {% block title %}Login | AgentSphere AI{% endblock %}
 
-{% block content %}
-<section class="auth-wrapper">
-    <div class="auth-card">
-        <div class="brand-mark">AS</div>
+{% block flashes %}{% endblock %}
 
-        <p class="eyebrow">WELCOME BACK</p>
-        <h1>Sign in to AgentSphere AI</h1>
+{% block content %}
+
+<!-- LOGIN SECTION -->
+
+<section class="auth-wrapper">
+
+    <div class="auth-card">
+
+        <!-- BRAND -->
+
+        <div class="brand-mark">
+            AS
+        </div>
+
+
+        <p class="eyebrow">
+            WELCOME BACK
+        </p>
+
+
+        <h1>
+            Sign in to AgentSphere AI
+        </h1>
+
+
         <p class="muted">
             Manage your virtual company and explore AI agent decisions.
         </p>
 
-        <form method="POST" action="{{ url_for('login') }}">
-            <input type="hidden" name="csrf_token"
-                   value="{{ csrf_token() }}">
 
-            <label for="email">Email address</label>
+        <!-- FLASH MESSAGES -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% if messages %}
+
+                {% for category, message in messages %}
+
+                    <div class="flash {{ category }} alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+        {% endwith %}
+
+
+        <!-- LOGIN FORM -->
+
+        <form method="POST"
+              action="{{ url_for('login') }}">
+
+
+            <!-- CSRF PROTECTION -->
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+
+            <!-- EMAIL FIELD -->
+
+            <label for="email">
+                Email address
+            </label>
+
+
             <input
                 id="email"
                 type="email"
                 name="email"
                 placeholder="you@example.com"
                 autocomplete="email"
-                required>
+                required
+            >
 
-            <label for="password">Password</label>
+
+            <!-- PASSWORD FIELD -->
+
+            <label for="password">
+                Password
+            </label>
+
+
             <div class="password-row">
+
                 <input
                     id="password"
                     type="password"
                     name="password"
                     placeholder="Enter your password"
                     autocomplete="current-password"
-                    required>
+                    required
+                >
 
-                <button type="button" class="password-toggle"
-                        onclick="togglePassword()">
+
+                <!-- SHOW/HIDE PASSWORD -->
+
+                <button
+                    type="button"
+                    class="password-toggle"
+                    id="passwordToggle"
+                    aria-label="Show password"
+                >
                     Show
                 </button>
+
             </div>
 
-            <button type="submit" class="btn btn-primary full-width">
+
+            <!-- LOGIN BUTTON -->
+
+            <button
+                type="submit"
+                class="btn btn-primary full-width"
+            >
                 Sign in
             </button>
+
+
         </form>
 
+
+        <!-- REGISTRATION LINK -->
+
         <p class="auth-footer">
+
             New to AgentSphere AI?
-            <a href="{{ url_for('register') }}">Create an account</a>
+
+            <a href="{{ url_for('register') }}">
+                Create an account
+            </a>
+
         </p>
+
     </div>
+
 </section>
 
-<script>
-function togglePassword() {
-    const field = document.getElementById("password");
-    const button = document.querySelector(".password-toggle");
 
-    if (field.type === "password") {
-        field.type = "text";
-        button.textContent = "Hide";
-    } else {
-        field.type = "password";
-        button.textContent = "Show";
+{% endblock %}
+
+
+<!-- PASSWORD VISIBILITY SCRIPT -->
+
+{% block scripts %}
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const passwordField =
+        document.getElementById("password");
+
+    const toggleButton =
+        document.getElementById("passwordToggle");
+
+
+    if (passwordField && toggleButton) {
+
+        toggleButton.addEventListener("click", function () {
+
+            const isPassword =
+                passwordField.type === "password";
+
+
+            passwordField.type =
+                isPassword ? "text" : "password";
+
+
+            toggleButton.textContent =
+                isPassword ? "Hide" : "Show";
+
+
+            toggleButton.setAttribute(
+                "aria-label",
+                isPassword ? "Hide password" : "Show password"
+            );
+
+        });
+
     }
-}
+
+});
+
 </script>
+
 {% endblock %}

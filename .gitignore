@@ -1,25 +1,11 @@
 
-# Python files
-__pycache__/
-*.py[cod]
-
-# Virtual environment
+.env
 .venv/
 venv/
-
-# Private credentials
-.env
-.env.*
-!.env.example
-
-# Database files
-*.db
-*.sqlite
-*.sqlite3
-
-# VS Code settings
-.vscode/
-
-# Python testing/cache
-.pytest_cache/
-.coverage
+__pycache__/
+*.pyc
+agentsphere.db
+instance/
+firebase-key.json
+serviceAccountKey.json
+*firebase-adminsdk*.json

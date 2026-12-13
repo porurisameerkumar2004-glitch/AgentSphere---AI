@@ -1,26 +1,153 @@
 
 {% extends "base.html" %}
+
 {% block title %}Settings | AgentSphere AI{% endblock %}
 
 {% block content %}
-<section class="form-card">
-    <h1>Account Settings</h1>
-    <p>Update your display name.</p>
 
-    <form method="post">
-        <input type="hidden" name="csrf_token"
-               value="{{ csrf_token() }}">
+<div class="settings-grid">
+    <section class="form-card">
+        <h1>Account Settings</h1>
+        <p>Update your display name.</p>
 
-        <label>Display name</label>
-        <input type="text" name="name"
-               value="{{ user.name }}" maxlength="80" required>
+        <form method="POST" action="{{ url_for('settings') }}">
 
-        <label>Email address</label>
-        <input type="email" value="{{ user.email }}" disabled>
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="profile">
 
-        <button class="button full" type="submit">
-            Save Settings
-        </button>
-    </form>
-</section>
+            <label for="name">Display name</label>
+            <input
+                type="text"
+                id="name"
+                name="name"
+                value="{{ user.name }}"
+                maxlength="80"
+                required
+            >
+
+            <label for="email">Email address</label>
+            <input
+                type="email"
+                id="email"
+                value="{{ user.email }}"
+                disabled
+            >
+
+            <button class="button full" type="submit">
+                Save Settings
+            </button>
+
+        </form>
+    </section>
+
+    <section class="form-card">
+        <h2>AI Provider API Keys</h2>
+        <p>Configure Gemini and Grok API keys for the AI Chatbot and Expense Calculator insights.</p>
+
+        <form method="POST" action="{{ url_for('settings') }}">
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="api_keys">
+
+            <label for="gemini_api_key">
+                Gemini API Key
+                {% if ai_status.gemini_configured %}
+                    <span class="status-badge configured">Configured ({{ ai_status.gemini_hint }})</span>
+                {% else %}
+                    <span class="status-badge unconfigured">Not configured</span>
+                {% endif %}
+            </label>
+            <input
+                type="password"
+                id="gemini_api_key"
+                name="gemini_api_key"
+                placeholder="Paste new Gemini API key (leave blank to keep current)"
+                autocomplete="off"
+            >
+            {% if ai_status.gemini_configured %}
+            <label class="checkbox-inline">
+                <input type="checkbox" name="clear_gemini" value="1">
+                Remove saved Gemini key
+            </label>
+            {% endif %}
+
+            <label for="grok_api_key">
+                Grok (xAI) API Key
+                {% if ai_status.grok_configured %}
+                    <span class="status-badge configured">Configured ({{ ai_status.grok_hint }})</span>
+                {% else %}
+                    <span class="status-badge unconfigured">Not configured</span>
+                {% endif %}
+            </label>
+            <input
+                type="password"
+                id="grok_api_key"
+                name="grok_api_key"
+                placeholder="Paste new Grok API key (leave blank to keep current)"
+                autocomplete="off"
+            >
+            {% if ai_status.grok_configured %}
+            <label class="checkbox-inline">
+                <input type="checkbox" name="clear_grok" value="1">
+                Remove saved Grok key
+            </label>
+            {% endif %}
+
+            <button class="button full" type="submit">
+                Save API Keys
+            </button>
+        </form>
+    </section>
+
+    <section class="form-card">
+        <h2>
+            Firebase Cloud Storage (Firestore)
+            {% if firebase_status.configured %}
+                <span class="status-badge configured">Connected ({{ firebase_status.project_id }})</span>
+            {% else %}
+                <span class="status-badge unconfigured">Not connected</span>
+            {% endif %}
+        </h2>
+        <p>
+            Store your projects, employees, simulations, and expense records in Google Firebase Cloud Firestore (free Spark tier).
+        </p>
+
+        <form method="POST" action="{{ url_for('settings') }}" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="firebase_connect">
+
+            <label for="firebase_file">Upload Service Account JSON File</label>
+            <input type="file" id="firebase_file" name="firebase_file" accept=".json,application/json">
+
+            <label for="firebase_json">Or Paste Service Account JSON</label>
+            <textarea
+                id="firebase_json"
+                name="firebase_json"
+                rows="4"
+                placeholder='{"type": "service_account", "project_id": "...", ...}'
+            ></textarea>
+
+            <button class="button full" type="submit">
+                Connect &amp; Sync to Firebase
+            </button>
+        </form>
+
+        {% if firebase_status.configured %}
+        <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
+            <form method="POST" action="{{ url_for('settings') }}" style="flex:1;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="firebase_sync">
+                <button class="btn btn-outline full-width" type="submit">Sync All Data Now</button>
+            </form>
+            <form method="POST" action="{{ url_for('settings') }}" style="flex:1;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="firebase_clear">
+                <button class="btn btn-outline full-width" type="submit">Disconnect</button>
+            </form>
+        </div>
+        {% endif %}
+    </section>
+</div>
+
 {% endblock %}

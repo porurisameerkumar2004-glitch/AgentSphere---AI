@@ -1,0 +1,70 @@
+
+{% extends "base.html" %}
+
+{% block title %}AI Chatbot | AgentSphere AI{% endblock %}
+
+{% block content %}
+
+<div class="chat-page">
+
+    <div class="chat-header">
+        <div>
+            <h2>AgentSphere AI Assistant</h2>
+            <p>Ask questions about your simulations, revenue, expenses, and profits.</p>
+        </div>
+
+        <div class="provider-controls">
+            <label for="providerSelect">AI Engine</label>
+            <select id="providerSelect">
+                <option value="auto">Auto (Gemini → Grok)</option>
+                <option value="gemini" {% if not ai_status.gemini_configured %}disabled{% endif %}>
+                    Gemini {% if not ai_status.gemini_configured %}(Not Configured){% endif %}
+                </option>
+                <option value="grok" {% if not ai_status.grok_configured %}disabled{% endif %}>
+                    Grok {% if not ai_status.grok_configured %}(Not Configured){% endif %}
+                </option>
+            </select>
+        </div>
+    </div>
+
+    {% if not ai_status.any_configured %}
+    <div class="flash warning">
+        No Gemini or Grok API key is configured yet.
+        <a href="{{ url_for('settings') }}">Add your API keys in Settings</a> to activate live AI answers.
+    </div>
+    {% endif %}
+
+    <div id="chatMessages" class="chat-messages">
+
+        <div class="message bot">
+            Hello! I am your AgentSphere AI business assistant.
+            Ask me about your simulations, revenue, expenses or profits.
+        </div>
+
+    </div>
+
+    <div class="chat-input-area">
+
+        <input
+            type="text"
+            id="chatInput"
+            placeholder="Ask a business question..."
+            maxlength="2000"
+            autocomplete="off"
+        >
+
+        <button id="sendButton" type="button">
+            Send
+        </button>
+
+    </div>
+
+    <p id="chatStatus" aria-live="polite"></p>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chatbot.js') }}" defer></script>
+{% endblock %}

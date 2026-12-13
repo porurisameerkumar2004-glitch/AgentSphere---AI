@@ -1,0 +1,124 @@
+
+{% extends "base.html" %}
+
+{% block title %}Expense Calculator | AgentSphere AI{% endblock %}
+
+{% block content %}
+
+<div class="expense-page">
+
+    <div class="expense-header">
+        <div>
+            <h2>AI Expense Calculator</h2>
+            <p>
+                Calculate company revenue, expenses, profit margin, and get Gemini / Grok financial insights.
+            </p>
+        </div>
+
+        <div class="provider-controls">
+            <label for="expenseProvider">AI Analysis</label>
+            <select id="expenseProvider">
+                <option value="auto">Auto (Gemini → Grok)</option>
+                <option value="gemini" {% if not ai_status.gemini_configured %}disabled{% endif %}>
+                    Gemini {% if not ai_status.gemini_configured %}(Not Configured){% endif %}
+                </option>
+                <option value="grok" {% if not ai_status.grok_configured %}disabled{% endif %}>
+                    Grok {% if not ai_status.grok_configured %}(Not Configured){% endif %}
+                </option>
+                <option value="none">Calculation Only (No AI)</option>
+            </select>
+        </div>
+    </div>
+
+    {% if not ai_status.any_configured %}
+    <div class="flash warning">
+        Math calculations work offline. To unlock Gemini &amp; Grok expense optimization advice,
+        <a href="{{ url_for('settings') }}">configure your API keys in Settings</a>.
+    </div>
+    {% endif %}
+
+    <div class="expense-form">
+
+        <div class="expense-grid">
+            <div>
+                <label for="revenue">Total Revenue (₹)</label>
+                <input
+                    type="number"
+                    id="revenue"
+                    min="0"
+                    step="0.01"
+                    placeholder="e.g. 250000"
+                    required
+                >
+            </div>
+
+            <div>
+                <label for="expenses">Total Expenses (₹)</label>
+                <input
+                    type="number"
+                    id="expenses"
+                    min="0"
+                    step="0.01"
+                    placeholder="Leave 0 to sum categories below"
+                    required
+                >
+            </div>
+        </div>
+
+        <details class="breakdown-details">
+            <summary>Optional: Expense Category Breakdown &amp; Business Notes</summary>
+            <div class="expense-grid">
+                <div>
+                    <label for="catSalaries">Salaries &amp; Payroll (₹)</label>
+                    <input type="number" id="catSalaries" min="0" step="0.01" placeholder="0">
+                </div>
+                <div>
+                    <label for="catInfrastructure">Cloud &amp; Infrastructure (₹)</label>
+                    <input type="number" id="catInfrastructure" min="0" step="0.01" placeholder="0">
+                </div>
+                <div>
+                    <label for="catMarketing">Marketing &amp; Ads (₹)</label>
+                    <input type="number" id="catMarketing" min="0" step="0.01" placeholder="0">
+                </div>
+                <div>
+                    <label for="catOperations">Operations &amp; Tools (₹)</label>
+                    <input type="number" id="catOperations" min="0" step="0.01" placeholder="0">
+                </div>
+                <div>
+                    <label for="catOther">Other Expenses (₹)</label>
+                    <input type="number" id="catOther" min="0" step="0.01" placeholder="0">
+                </div>
+            </div>
+
+            <label for="expenseNotes">Business Context / Goals (optional for AI)</label>
+            <textarea
+                id="expenseNotes"
+                rows="2"
+                maxlength="1000"
+                placeholder="e.g. Trying to reduce cloud costs by 15% before next quarter"
+            ></textarea>
+        </details>
+
+        <button id="calculateButton" type="button" class="btn btn-primary">
+            Calculate &amp; Analyze
+        </button>
+
+    </div>
+
+    <div id="financialResults" aria-live="polite"></div>
+
+    <div id="aiExpenseInsights" class="ai-insights-box" hidden></div>
+
+    <div class="expense-chart">
+        <canvas id="financeChart"></canvas>
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script src="{{ url_for('static', filename='js/charts.js') }}" defer></script>
+
+{% endblock %}

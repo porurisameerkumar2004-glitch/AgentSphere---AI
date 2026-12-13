@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+
+{% block title %}Employees | AgentSphere AI{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-header">
+    <div>
+        <p class="eyebrow">WORKFORCE &amp; HR</p>
+        <h1>Employee Management</h1>
+        <p>
+            Add team members, score ML attrition risk, run Gemini / Grok HR insights, and sync to Firebase Cloud.
+            {% if firebase_status.configured %}
+                <span class="status-badge configured">Firebase Cloud Sync Active ({{ firebase_status.project_id }})</span>
+            {% else %}
+                <span class="status-badge unconfigured">Local SQLite Mode (Connect Firebase in Settings)</span>
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+<!-- Workforce Summary -->
+<div class="metrics-grid">
+    <div class="metric-card">
+        <h3>Total Employees</h3>
+        <h2>{{ employees|length }}</h2>
+    </div>
+    <div class="metric-card">
+        <h3>Monthly Payroll</h3>
+        <h2>₹{{ "{:,.2f}".format(total_payroll) }}</h2>
+    </div>
+    <div class="metric-card">
+        <h3>High Attrition Risk</h3>
+        <h2>{{ high_risk_count }}</h2>
+    </div>
+    <div class="metric-card">
+        <h3>On Overtime</h3>
+        <h2>{{ overtime_count }}</h2>
+    </div>
+</div>
+
+<!-- Add Employee Form -->
+<section class="dashboard-section" style="margin-bottom: 24px;">
+    <h2>Add Employee</h2>
+
+    <form method="POST" action="{{ url_for('add_employee') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="expense-grid">
+            <div>
+                <label for="emp_name">Full Name</label>
+                <input type="text" id="emp_name" name="name" maxlength="80" placeholder="e.g. Ananya Sharma" required>
+            </div>
+            <div>
+                <label for="emp_role">Role / Title</label>
+                <input type="text" id="emp_role" name="role" maxlength="80" placeholder="e.g. Backend Engineer" required>
+            </div>
+            <div>
+                <label for="emp_dept">Department</label>
+                <select id="emp_dept" name="department">
+                    <option value="Engineering">Engineering</option>
+                    <option value="Finance">Finance</option>
+                    <option value="Marketing">Marketing</option>
+                    <option value="Sales">Sales</option>
+                    <option value="Operations">Operations</option>
+                    <option value="HR">HR</option>
+                </select>
+            </div>
+            <div>
+                <label for="emp_email">Work Email (optional)</label>
+                <input type="email" id="emp_email" name="email" placeholder="ananya@company.com">
+            </div>
+            <div>
+                <label for="experience_years">Experience (Years)</label>
+                <input type="number" id="experience_years" name="experience_years" min="0" step="0.5" value="3" required>
+            </div>
+            <div>
+                <label for="satisfaction">Satisfaction (1–5)</label>
+                <input type="number" id="satisfaction" name="satisfaction" min="1" max="5" value="4" required>
+            </div>
+            <div>
+                <label for="monthly_salary">Monthly Salary (₹)</label>
+                <input type="number" id="monthly_salary" name="monthly_salary" min="0" step="500" value="60000" required>
+            </div>
+            <div>
+                <label for="overtime">Overtime Status</label>
+                <select id="overtime" name="overtime">
+                    <option value="0">Normal Hours</option>
+                    <option value="1">Frequent Overtime</option>
+                </select>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">+ Add Employee</button>
+    </form>
+</section>
+
+<!-- Employee Roster & AI Analysis -->
+<section class="dashboard-section" style="margin-bottom: 24px;">
+    <div class="panel-heading" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+        <div>
+            <h2>Team Roster</h2>
+        </div>
+        {% if employees %}
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <select id="empAiProvider" style="padding:8px 12px;border:1px solid var(--border);border-radius:8px;">
+                <option value="auto">Auto (Gemini → Grok)</option>
+                <option value="gemini" {% if not ai_status.gemini_configured %}disabled{% endif %}>Gemini</option>
+                <option value="grok" {% if not ai_status.grok_configured %}disabled{% endif %}>Grok / Groq</option>
+            </select>
+            <button type="button" id="analyzeWorkforceBtn" class="btn btn-primary">
+                Analyze Workforce with AI
+            </button>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if employees %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Role</th>
+                    <th>Department</th>
+                    <th>Experience</th>
+                    <th>Satisfaction</th>
+                    <th>Overtime</th>
+                    <th>Monthly Salary</th>
+                    <th>Attrition Risk</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for emp in employees %}
+                <tr>
+                    <td>
+                        <strong>{{ emp.name }}</strong>
+                        {% if emp.email %}<br><small class="muted">{{ emp.email }}</small>{% endif %}
+                    </td>
+                    <td>{{ emp.role }}</td>
+                    <td>{{ emp.department }}</td>
+                    <td>{{ emp.experience_years }} yrs</td>
+                    <td>{{ emp.satisfaction }}/5</td>
+                    <td>{{ "Yes" if emp.overtime else "No" }}</td>
+                    <td>₹{{ "{:,.2f}".format(emp.monthly_salary) }}</td>
+                    <td>
+                        {% if emp.attrition_risk == "High" %}
+                            <span class="status-badge risk-high">High</span>
+                        {% elif emp.attrition_risk == "Medium" %}
+                            <span class="status-badge unconfigured">Medium</span>
+                        {% else %}
+                            <span class="status-badge configured">Low</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="POST" action="{{ url_for('delete_employee', employee_id=emp.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-outline btn-sm">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p>No employees added yet. Click <strong>+ Add Employee</strong> above to add your first team member.</p>
+    {% endif %}
+
+    <div id="workforceAiOutput" class="ai-insights-box" hidden></div>
+</section>
+
+{% if benchmarks %}
+<section class="dashboard-section">
+    <h2>Department Workforce Benchmarks (Latest Month)</h2>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Department</th>
+                    <th>Headcount</th>
+                    <th>Absent Days</th>
+                    <th>Overtime Hours</th>
+                    <th>Productivity Score</th>
+                    <th>Workload Score</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in benchmarks %}
+                <tr>
+                    <td>{{ b.department }}</td>
+                    <td>{{ b.employees }}</td>
+                    <td>{{ b.absent_days }}</td>
+                    <td>{{ b.overtime_hours }}</td>
+                    <td>{{ b.productivity_score }}</td>
+                    <td>{{ b.workload_score }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const btn = document.getElementById("analyzeWorkforceBtn");
+    const outBox = document.getElementById("workforceAiOutput");
+    const providerSelect = document.getElementById("empAiProvider");
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+
+    if (!btn || !outBox) return;
+
+    btn.addEventListener("click", async function () {
+        btn.disabled = true;
+        btn.textContent = "Analyzing...";
+
+        try {
+            const headers = { "Content-Type": "application/json" };
+            if (csrfToken) headers["X-CSRFToken"] = csrfToken;
+
+            const resp = await fetch("/api/employees/ai-analysis", {
+                method: "POST",
+                headers,
+                body: JSON.stringify({ provider: providerSelect ? providerSelect.value : "auto" })
+            });
+            const data = await resp.json();
+
+            outBox.hidden = false;
+            outBox.replaceChildren();
+
+            const title = document.createElement("h3");
+            const body = document.createElement("div");
+            body.className = "ai-insights-text";
+
+            if (data.ai_analysis && data.ai_analysis.available) {
+                title.textContent = `AI Workforce Insights (${data.ai_analysis.provider})`;
+                body.textContent = data.ai_analysis.insights;
+            } else {
+                title.textContent = "AI Workforce Insights";
+                body.textContent = (data.ai_analysis && data.ai_analysis.message) || data.message || "Unavailable.";
+            }
+
+            outBox.appendChild(title);
+            outBox.appendChild(body);
+        } catch (err) {
+            outBox.hidden = false;
+            outBox.textContent = err.message;
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "Analyze Workforce with AI";
+        }
+    });
+});
+</script>
+{% endblock %}

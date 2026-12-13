@@ -1,14 +1,34 @@
 
 {% extends "base.html" %}
+
 {% block title %}History | AgentSphere AI{% endblock %}
 
 {% block content %}
-<h1>Simulation History</h1>
-<p>Review your previously saved business scenarios.</p>
 
-<section class="panel">
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">WORKSPACE / RECORDS</p>
+        <h1>Simulation History</h1>
+        <p>Review your previously saved business scenarios.</p>
+    </div>
+</div>
+
+<section class="panel recent-panel">
+
+    <div class="panel-heading" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div>
+            <h3>Previous Simulations</h3>
+            <p>Your saved business simulation records</p>
+        </div>
+        {% if simulations %}
+        <a href="{{ url_for('export_csv') }}" class="btn btn-outline">Export CSV</a>
+        {% endif %}
+    </div>
+
     {% if simulations %}
-    <div class="table-wrap">
+
+    <div class="table-wrapper">
+
         <table>
             <thead>
                 <tr>
@@ -21,28 +41,60 @@
                     <th>Details</th>
                 </tr>
             </thead>
+
             <tbody>
-            {% for item in simulations %}
+
+                {% for item in simulations %}
+
                 <tr>
-                    <td>{{ item.event_label }}</td>
-                    <td>{{ item.created_at }}</td>
-                    <td>₹{{ "%.0f"|format(item.budget) }}</td>
-                    <td>₹{{ "%.0f"|format(item.revenue) }}</td>
-                    <td>₹{{ "%.0f"|format(item.expenses) }}</td>
-                    <td>₹{{ "%.0f"|format(item.profit) }}</td>
+                    <td>
+                        {{ item.event_label or item.event or 'Business Scenario' }}
+                    </td>
+
+                    <td>{{ item.created_at or 'N/A' }}</td>
+
+                    <td>
+                        ₹{{ "{:,.2f}".format(item.budget or 0) }}
+                    </td>
+
+                    <td>
+                        ₹{{ "{:,.2f}".format(item.revenue or 0) }}
+                    </td>
+
+                    <td>
+                        ₹{{ "{:,.2f}".format(item.expenses or 0) }}
+                    </td>
+
+                    <td>
+                        ₹{{ "{:,.2f}".format(item.profit or 0) }}
+                    </td>
+
                     <td>
                         <a href="{{ url_for(
                             'simulation_detail',
                             simulation_id=item.id
-                        ) }}">Open</a>
+                        ) }}" class="text-link">
+                            Open
+                        </a>
                     </td>
                 </tr>
-            {% endfor %}
+
+                {% endfor %}
+
             </tbody>
         </table>
+
     </div>
+
     {% else %}
+
+    <div class="empty-state">
+        <h3>No Simulation Records</h3>
         <p>Your simulation history is empty.</p>
+    </div>
+
     {% endif %}
+
 </section>
+
 {% endblock %}

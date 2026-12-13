@@ -1,0 +1,21 @@
+project_id,project_name,planned_days,days_elapsed,progress_percent,workload_percent,team_size,complexity_score,delay_days
+PRJ001,Employee Management,20,10,55,60,4,2,1
+PRJ002,Payroll Software,30,15,45,85,3,4,9
+PRJ003,Inventory Management,25,12,65,55,5,2,0
+PRJ004,Online Shopping Platform,40,25,50,90,4,5,12
+PRJ005,Hospital Management,35,20,70,65,6,3,2
+PRJ006,Library Management,28,18,40,95,3,5,11
+PRJ007,Hotel Booking System,45,25,75,60,7,3,1
+PRJ008,Online Examination,30,22,50,80,4,4,6
+PRJ009,Customer Relationship,50,30,80,70,8,4,3
+PRJ010,Attendance Management,20,15,35,90,2,5,10
+PRJ011,Vehicle Tracking,60,35,65,85,6,5,14
+PRJ012,Food Delivery Platform,25,10,80,50,5,2,0
+PRJ013,Learning Management,32,20,60,75,4,3,4
+PRJ014,Banking Application,42,30,45,95,3,5,15
+PRJ015,Recruitment Portal,38,24,72,65,6,3,2
+PRJ016,Online Auction,22,16,40,88,3,4,7
+PRJ017,Insurance Management,55,32,78,72,7,4,5
+PRJ018,Restaurant Management,27,15,68,58,5,2,1
+PRJ019,Cloud Storage Platform,48,35,52,92,4,5,13
+PRJ020,Task Management,33,18,82,62,6,3,0

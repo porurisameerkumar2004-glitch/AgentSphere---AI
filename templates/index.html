@@ -1,9 +1,11 @@
-```html
+
 {% extends "base.html" %}
 
 {% block title %}AgentSphere AI | Intelligent Business Simulation{% endblock %}
 
 {% block content %}
+
+<!-- HERO SECTION -->
 
 <section class="hero-section">
 
@@ -31,12 +33,13 @@
 
                 <a href="{{ url_for('dashboard') }}"
                    class="btn btn-primary">
-                    Open Dashboard →
+                    Dashboard
                 </a>
 
             {% else %}
 
-                <a href="{{ url_for('register') }}" class="btn btn-primary">
+                <a href="{{ url_for('register') }}"
+                   class="btn btn-primary">
                     Get Started
                 </a>
 
@@ -56,6 +59,8 @@
         </div>
 
     </div>
+
+    <!-- AI AGENT VISUALIZATION -->
 
     <div class="hero-visual">
 
@@ -98,11 +103,17 @@
 </section>
 
 
+<!-- AI AGENTS SECTION -->
+
 <section class="section-heading">
 
-    <span class="section-label">THE INTELLIGENCE LAYER</span>
+    <span class="section-label">
+        THE INTELLIGENCE LAYER
+    </span>
 
-    <h2>One virtual company. Multiple AI specialists.</h2>
+    <h2>
+        One virtual company. Multiple AI specialists.
+    </h2>
 
     <p>
         Each agent focuses on a business function and contributes
@@ -111,6 +122,8 @@
 
 </section>
 
+
+<!-- AGENT CARDS -->
 
 <section class="agent-grid">
 
@@ -212,17 +225,25 @@
 </section>
 
 
+<!-- CALL TO ACTION -->
+
 <section class="cta-section">
 
     <div>
-        <span class="section-label">READY TO EXPLORE?</span>
 
-        <h2>See your AI organisation in action.</h2>
+        <span class="section-label">
+            READY TO EXPLORE?
+        </span>
+
+        <h2>
+            See your AI organisation in action.
+        </h2>
 
         <p>
             Start a simulation and examine the decisions made by
             your virtual business agents.
         </p>
+
     </div>
 
     {% if session.get('user_id') %}
@@ -244,4 +265,3 @@
 </section>
 
 {% endblock %}
-```

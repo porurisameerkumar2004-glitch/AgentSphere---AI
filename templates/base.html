@@ -1,86 +1,225 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>{% block title %}AgentSphere AI{% endblock %}</title>
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
+    <title>
+        {% block title %}AgentSphere AI{% endblock %}
+    </title>
+
+   <link rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}">
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='dashboard.css') }}">
+      
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
 </head>
 
 <body>
 
-<header class="navbar">
-    <div class="nav-container">
+<div class="app-layout">
 
-        <a href="{{ url_for('index') }}" class="brand">
-            <span class="brand-icon">A</span>
-            <span>AgentSphere <span class="brand-highlight">AI</span></span>
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+
+            <div class="brand-icon">A</div>
+
+            <div>
+                <h2>AgentSphere</h2>
+                <span>AI Organisation</span>
+            </div>
+
+        </div>
+
+
+        <div class="menu-heading">MAIN MENU</div>
+
+        <nav class="navigation">
+   
+           <a href="{{ url_for('dashboard') }}" class="nav-link">
+           <span>▦</span> Dashboard
         </a>
 
-        <nav class="nav-links">
-            <a href="{{ url_for('index') }}">Home</a>
 
-            {% if session.get('user_id') %}
-                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('projects') }}"
+               class="nav-link">
+                <span>▣</span> Projects
+            </a>
 
-                <a href="{{ url_for('history') }}">History</a>
+            <a href="{{ url_for('deadline_prediction') }}"
+               class="nav-link">
+                <span>◷</span> Deadline Prediction
+            </a>
 
-                <a href="{{ url_for('settings') }}">Settings</a>
+            <a href="{{ url_for('expenses_page') }}"
+               class="nav-link">
+                <span>₹</span> Expense Calculator
+            </a>
 
-                <form method="POST"
-                      action="{{ url_for('logout') }}"
-                      class="nav-logout-form">
+            <a href="{{ url_for('employees') }}"
+               class="nav-link">
+                <span>♙</span> Employees
+            </a>
 
-                    <input type="hidden"
-                           name="csrf_token"
-                           value="{{ csrf_token() }}">
+            <a href="{{ url_for('chatbot_page') }}"
+               class="nav-link">
+                <span>✧</span> AI Chatbot
+            </a>
 
-                    <button type="submit" class="nav-logout">
-                        Logout
-                    </button>
-                </form>
+            <a href="{{ url_for('simulations') }}"
+               class="nav-link">
+                <span>⟳</span> Simulations
+            </a>
 
-            {% else %}
-               <a href="{{ url_for('login') }}">Sign in</a>
-
-                <a href="{{ url_for('register') }}"
-                   class="nav-register">
-                    Register
-                </a>
-            {% endif %}
         </nav>
 
-    </div>
-</header>
 
-<main class="main-content">
+        <!-- SIDEBAR BOTTOM -->
 
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-            <div class="flash-container">
-                {% for category, message in messages %}
-                    <div class="flash-message flash-{{ category }}">
-                        {{ message }}
-                    </div>
-                {% endfor %}
+        <div class="sidebar-bottom">
+
+            <a href="{{ url_for('settings') }}"
+               class="nav-link">
+                ⚙ Settings
+            </a>
+
+            {% if session.get('user_id') %}
+
+            <form method="POST"
+                  action="{{ url_for('logout') }}">
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <button type="submit"
+                        class="nav-link logout">
+                    ⇥ Logout
+                </button>
+
+            </form>
+
+            {% else %}
+
+            <a href="{{ url_for('login') }}"
+               class="nav-link">
+                Sign In
+            </a>
+
+            {% endif %}
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-area">
+
+        <header class="topbar">
+
+            <button class="menu-toggle"
+                    id="menuToggle"
+                    aria-label="Toggle navigation">
+                ☰
+            </button>
+
+
+            <div class="search-box">
+
+                <span>⌕</span>
+
+                <input
+                    type="search"
+                    placeholder="Search your workspace"
+                >
+
             </div>
-        {% endif %}
-    {% endwith %}
 
-    {% block content %}{% endblock %}
 
-</main>
+            <div class="topbar-right">
 
-<footer class="site-footer">
-    <p>
-        © 2026 AgentSphere AI.
-        Intelligent business simulation powered by AI agents.
-    </p>
-</footer>
+                <button
+                    class="notification-button"
+                    aria-label="Notifications">
+                    ♧
+                </button>
+
+
+                <div class="profile">
+
+                    <div class="avatar">
+                        {{ (session.get('user_name') or 'U')[0]|upper }}
+                    </div>
+
+                    <div>
+
+                        <strong>
+                            {{ session.get('user_name') or 'User' }}
+                        </strong>
+
+                        <small>
+                            AgentSphere Member
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- PAGE CONTENT -->
+
+        <section class="page-content">
+
+            {% block flashes %}
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="flash {{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+            {% endblock %}
+
+            {% block content %}
+            {% endblock %}
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+
+{% block scripts %}
+{% endblock %}
 
 </body>
+
 </html>

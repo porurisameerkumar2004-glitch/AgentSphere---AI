@@ -1,35 +1,41 @@
 
 {% extends "base.html" %}
+
 {% block title %}Register | AgentSphere AI{% endblock %}
 
 {% block content %}
+
 <section class="form-card">
     <h1>Create an account</h1>
     <p>Join the AgentSphere AI simulation workspace.</p>
 
-    <form method="post">
+    <form method="POST" action="{{ url_for('register') }}">
+
+        <!-- CSRF Security Token -->
         <input type="hidden" name="csrf_token"
                value="{{ csrf_token() }}">
 
-        <label>Full name</label>
-        <input type="text" name="name"
-               maxlength="80" required>
+        <label for="name">Full name</label>
+        <input type="text" id="name" name="name"
+               maxlength="80" autocomplete="name" required>
 
-        <label>Email address</label>
-        <input type="email" name="email"
-               maxlength="254" required>
+        <label for="email">Email address</label>
+        <input type="email" id="email" name="email"
+               maxlength="254" autocomplete="email" required>
 
-        <label>Password (minimum 8 characters)</label>
-        <input type="password" name="password"
-               minlength="8" required>
+        <label for="password">Password (minimum 8 characters)</label>
+        <input type="password" id="password" name="password"
+               minlength="8" autocomplete="new-password" required>
 
         <button class="button full" type="submit">
             Create Account
         </button>
     </form>
 
-    <p>Already registered?
+    <p>
+        Already registered?
         <a href="{{ url_for('login') }}">Sign in</a>
     </p>
 </section>
+
 {% endblock %}

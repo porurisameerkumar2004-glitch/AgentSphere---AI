@@ -1,52 +1,149 @@
 
 {% extends "base.html" %}
+
 {% block title %}Simulation Result | AgentSphere AI{% endblock %}
 
 {% block content %}
+
 <p class="eyebrow">SIMULATION RESULT #{{ result.id }}</p>
+
 <h1>{{ result.event_label }}</h1>
 <p>Created: {{ result.created_at }}</p>
 
 <section class="stats">
+
     <article class="stat">
         <span>Budget</span>
-        <strong>₹{{ "%.0f"|format(result.budget) }}</strong>
+        <strong>₹{{ "%.0f"|format(result.budget|float) }}</strong>
     </article>
+
     <article class="stat">
         <span>Revenue</span>
-        <strong>₹{{ "%.0f"|format(result.revenue) }}</strong>
+        <strong>₹{{ "%.0f"|format(result.revenue|float) }}</strong>
     </article>
+
     <article class="stat">
         <span>Expenses</span>
-        <strong>₹{{ "%.0f"|format(result.expenses) }}</strong>
+        <strong>₹{{ "%.0f"|format(result.expenses|float) }}</strong>
     </article>
+
     <article class="stat">
         <span>Profit / Loss</span>
-        <strong>₹{{ "%.0f"|format(result.profit) }}</strong>
+        <strong>₹{{ "%.0f"|format(result.profit|float) }}</strong>
     </article>
+
 </section>
 
 <section class="panel">
     <p class="eyebrow">CEO PROPOSED STRATEGY</p>
+
     <h2>{{ result.strategy }}</h2>
-    <p>This strategy is a simulation recommendation, not an
-       automatically executed business decision.</p>
+
+    <p>
+        This strategy is a simulation recommendation,
+        not an automatically executed business decision.
+    </p>
 </section>
 
 <section class="panel">
+
     <h2>Department recommendations</h2>
 
-    {% for item in recommendations %}
-        <article class="agent-card">
-            <h3>{{ item.agent }} Agent</h3>
-            <strong>{{ item.decision }}</strong>
-            <p>{{ item.rationale }}</p>
-        </article>
-    {% endfor %}
+    {% if recommendations %}
+
+        {% for item in recommendations %}
+
+            <article class="agent-card">
+                <h3>{{ item.agent }} Agent</h3>
+
+                <strong>{{ item.decision }}</strong>
+
+                <p>{{ item.rationale }}</p>
+            </article>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>No department recommendations are available.</p>
+
+    {% endif %}
+
 </section>
 
 <p class="notice">
     These results are illustrative and should not be treated
     as real business predictions.
 </p>
+
+<section class="panel" style="margin-top: 20px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div>
+            <p class="eyebrow">GENERATIVE AI REVIEW</p>
+            <h2>Deeper AI Executive Analysis</h2>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+            <select id="simProvider" style="padding:8px 12px;border:1px solid var(--border);border-radius:8px;">
+                <option value="auto">Auto (Gemini → Grok)</option>
+                <option value="gemini" {% if not ai_status.gemini_configured %}disabled{% endif %}>Gemini</option>
+                <option value="grok" {% if not ai_status.grok_configured %}disabled{% endif %}>Grok / Groq</option>
+            </select>
+            <button type="button" id="simAiBtn" class="btn btn-primary">Generate AI Insights</button>
+        </div>
+    </div>
+    <div id="simAiOutput" class="ai-insights-box" hidden></div>
+</section>
+
+<a href="{{ url_for('history') }}" class="button" style="margin-top: 16px;">
+    Back to Simulation History
+</a>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const btn = document.getElementById("simAiBtn");
+    const out = document.getElementById("simAiOutput");
+    const sel = document.getElementById("simProvider");
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+    if (!btn || !out) return;
+
+    btn.addEventListener("click", async function () {
+        btn.disabled = true;
+        btn.textContent = "Generating...";
+        try {
+            const headers = { "Content-Type": "application/json" };
+            if (csrfToken) headers["X-CSRFToken"] = csrfToken;
+
+            const resp = await fetch("{{ url_for('simulation_ai_insight', simulation_id=result.id) }}", {
+                method: "POST",
+                headers,
+                body: JSON.stringify({ provider: sel ? sel.value : "auto" })
+            });
+            const data = await resp.json();
+            out.hidden = false;
+            out.replaceChildren();
+            const h3 = document.createElement("h3");
+            const body = document.createElement("div");
+            body.className = "ai-insights-text";
+            if (data.success) {
+                h3.textContent = `Executive AI Insights (${data.provider})`;
+                body.textContent = data.answer;
+            } else {
+                h3.textContent = "AI Analysis Notice";
+                body.textContent = data.answer || "Unable to generate AI insight.";
+            }
+            out.appendChild(h3);
+            out.appendChild(body);
+        } catch (err) {
+            out.hidden = false;
+            out.textContent = err.message;
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "Generate AI Insights";
+        }
+    });
+});
+</script>
 {% endblock %}
