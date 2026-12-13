@@ -1,3 +1,4 @@
+import os
 import threading
 
 import firebase_admin
@@ -30,7 +31,9 @@ def _get_firestore_client():
             app = firebase_admin.get_app(_app_name)
         except ValueError:
             cred = credentials.Certificate(cred_info)
-            app = firebase_admin.initialize_app(cred, name=_app_name)
+            bucket = os.getenv("FIREBASE_STORAGE_BUCKET", "").strip()
+            options = {"storageBucket": bucket} if bucket else None
+            app = firebase_admin.initialize_app(cred, options=options, name=_app_name)
 
         return firestore.client(app=app)
 
@@ -38,11 +41,12 @@ def _get_firestore_client():
 def get_firebase_status():
     """Return Firebase Cloud Firestore status without exposing private key secrets."""
     cred_info = get_firebase_credentials_info()
+    configured_project = os.getenv("FIREBASE_PROJECT_ID", "").strip() or None
     if not cred_info:
         return {
             "configured": False,
             "connected": False,
-            "project_id": None,
+            "project_id": configured_project,
             "client_email": None,
             "error": None,
         }
@@ -50,7 +54,7 @@ def get_firebase_status():
     return {
         "configured": True,
         "connected": True,
-        "project_id": cred_info.get("project_id"),
+        "project_id": cred_info.get("project_id") or configured_project,
         "client_email": cred_info.get("client_email"),
         "error": None,
     }

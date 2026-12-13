@@ -111,6 +111,16 @@
         </h2>
         <p>
             Store your projects, employees, simulations, and expense records in Google Firebase Cloud Firestore (free Spark tier).
+            {% if not firebase_status.configured and firebase_status.project_id %}
+                <br>Target Project: <strong>{{ firebase_status.project_id }}</strong> —
+                <a href="https://console.firebase.google.com/project/{{ firebase_status.project_id }}/settings/serviceaccounts/adminsdk" target="_blank" rel="noopener">
+                    Download Service Account JSON
+                </a>
+                &middot;
+                <a href="https://console.firebase.google.com/project/{{ firebase_status.project_id }}/firestore" target="_blank" rel="noopener">
+                    Enable Firestore Database
+                </a>
+            {% endif %}
         </p>
 
         <form method="POST" action="{{ url_for('settings') }}" enctype="multipart/form-data">
