@@ -35,6 +35,9 @@ def _get_firestore_client():
             options = {"storageBucket": bucket} if bucket else None
             app = firebase_admin.initialize_app(cred, options=options, name=_app_name)
 
+        database_id = os.getenv("FIREBASE_DATABASE_ID", "").strip()
+        if database_id:
+            return firestore.client(app=app, database_id=database_id)
         return firestore.client(app=app)
 
 
